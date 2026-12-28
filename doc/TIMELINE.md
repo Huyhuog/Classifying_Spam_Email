@@ -10,7 +10,7 @@ Theo [pipeline](PIPELINE.md), giai đoạn này bắt đầu **thứ Ba 22/12/20
 | 24/12, đến hết ngày | Hoàn tất collect, rà soát danh sách nguồn và bàn giao | TV1 tổng hợp | Danh sách nguồn được chọn, file gốc đã có, quy tắc thống nhất schema/nhãn và phần còn thiếu/chưa xác minh |
 | Sau collect — chưa chốt ngày | Kiểm tra đầu vào, split 70/15/15 và EDA train | TV1 — Thái Nguyễn | Ba tập cố định, EDA train và kết luận preprocessing/đề xuất đặc trưng |
 | Sau split/EDA — chưa chốt ngày | Preprocessing và TF-IDF | TV4 — Huỳnh Hương | Quy trình dùng chung và đặc trưng fit trên train |
-| Các bước sau — chưa chốt ngày | Train ba mô hình, validation, test cuối, đóng gói và báo cáo | TV2/TV3/TV5 → TV6 → TV7, cả nhóm | Đầu ra M4–M6 theo pipeline |
+| Các bước sau — chưa chốt ngày | Baseline ba mô hình → thử đặc trưng/tuning/ensemble → chốt bằng validation → test cuối → đóng gói và báo cáo | TV4 phối hợp TV2/TV3/TV5 → TV6 → TV7, cả nhóm | Đầu ra M4–M6 theo pipeline |
 
 Không chia deadline đến từng giờ/file, không yêu cầu số nguồn cố định hoặc ép cân bằng 50/50. Ưu tiên dữ liệu có nhãn và phù hợp bài toán; không gộp nguồn chỉ vì nhiều spam.
 

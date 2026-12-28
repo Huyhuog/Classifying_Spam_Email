@@ -1,0 +1,75 @@
+{
+  "source_sha256": {
+    "emails.csv": "52c5305aa14dccda9735e4b9a821604cc2893914b3d8de5458e451bb4555b0ee",
+    "spam_ham_dataset.csv": "65386c0361eb99c0be3835d6488cbb9dda2ae0575eb37d2ab543c52a2c7619cb"
+  },
+  "seed": 42,
+  "split_method": "test_size=0.30 then 0.50; stratify=spam; old source first",
+  "packages": {
+    "pandas": "2.2.3",
+    "scikit-learn": "1.10.0",
+    "matplotlib": "3.9.2"
+  },
+  "audit": {
+    "sources": [
+      {
+        "source": "emails.csv",
+        "raw_rows": 5728,
+        "valid_rows": 5728,
+        "invalid_text": 0,
+        "invalid_label": 0,
+        "label_mismatch": 0,
+        "ham": 4360,
+        "spam": 1368,
+        "unique_contents": 5532,
+        "duplicate_rows": 196,
+        "conflicting_groups": 0
+      },
+      {
+        "source": "spam_ham_dataset.csv",
+        "raw_rows": 5171,
+        "valid_rows": 5171,
+        "invalid_text": 0,
+        "invalid_label": 0,
+        "label_mismatch": 0,
+        "ham": 3672,
+        "spam": 1499,
+        "unique_contents": 4894,
+        "duplicate_rows": 277,
+        "conflicting_groups": 0
+      }
+    ],
+    "input_rows": 10899,
+    "invalid_rows": 0,
+    "cross_source_shared_contents": 19,
+    "conflicting_groups": 0,
+    "conflict_rows_removed": 0,
+    "duplicate_rows_removed": 492,
+    "prepared_rows": 10407
+  },
+  "splits": [
+    {
+      "split": "train",
+      "rows": 7284,
+      "ham": 5304,
+      "spam": 1980
+    },
+    {
+      "split": "validation",
+      "rows": 1561,
+      "ham": 1137,
+      "spam": 424
+    },
+    {
+      "split": "test",
+      "rows": 1562,
+      "ham": 1137,
+      "spam": 425
+    }
+  ],
+  "split_sha256": {
+    "train": "63baf12953b4bbd261cf8213c960016eb6748ab95c96929428dc2fdeec477dc6",
+    "validation": "69115ad527928aa43327e7d3b9027e5a623317061c98cc6bad43f748c03f56b4",
+    "test": "b85a214d4ea9583dbd6ef9b0e26c57470e4a14fea9014d62391a95647b84b48d"
+  }
+}
