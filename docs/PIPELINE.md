@@ -49,7 +49,7 @@ Không biến dự đoán của model thành nhãn thật để bổ sung dữ l
 
 ### Trước split: chỉ collect và kiểm tra đầu vào
 
-- Giữ nguyên [CSV hiện có](../dataset/emails.csv) và mọi file thu thập mới; ghi nguồn, ngôn ngữ, nhãn và tình trạng xác minh quyền sử dụng.
+- Giữ nguyên [CSV hiện có](../datasets/emails.csv) và mọi file thu thập mới; ghi nguồn, ngôn ngữ, nhãn và tình trạng xác minh quyền sử dụng.
 - Kiểm tra schema, nhãn thiếu/ngoài 0–1, text thiếu hoặc sai kiểu. Loại và thống kê dòng không đủ điều kiện; không tự gán nhãn.
 - Kiểm tra trùng giữa các nguồn bằng khóa cố định (thống nhất xuống dòng, chữ thường và khoảng trắng), chỉ phục vụ phát hiện trùng/nhóm trước chia. Đây không phải bước học đặc trưng hoặc preprocessing mô hình.
 - Cùng khóa và cùng nhãn giữ một bản; cùng khóa nhưng nhãn mâu thuẫn loại cả nhóm và báo số lượng. Không chia các bản của cùng email sang nhiều tập.

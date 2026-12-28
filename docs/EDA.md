@@ -72,7 +72,7 @@ Thống kê độ dài đầy đủ: [CSV](../reports/eda/length_statistics.csv)
 - Đặc trưng đề xuất: TF-IDF unigram làm mốc; thử bigram, độ dài và dấu hiệu !/$/HTML theo kế hoạch phát triển. Giữ tín hiệu trước khi xóa dấu câu; chưa khẳng định các đề xuất giúp tăng điểm.
 - Không tự động xóa enron, tên riêng hoặc subject chỉ vì chúng phổ biến; kiểm tra nguy cơ lệch nguồn và đánh giá lựa chọn bằng validation.
 - Chỉ fit preprocessing học từ dữ liệu và TF-IDF trên train. Không resampling validation/test; nếu cần cân bằng train phải ghi rõ và xử lý trong fold train khi cross-validation.
-- TV4 nhận ba tập cố định [train](../dataset/train.csv), [validation](../dataset/validation.csv), [test](../dataset/test.csv). Chưa preprocessing mô hình hoặc trích xuất TF-IDF trong báo cáo này.
+- TV4 nhận ba tập cố định [train](../datasets/train.csv), [validation](../datasets/validation.csv), [test](../datasets/test.csv). Chưa preprocessing mô hình hoặc trích xuất TF-IDF trong báo cáo này.
 
 ## 5. Tái lập và giới hạn
 

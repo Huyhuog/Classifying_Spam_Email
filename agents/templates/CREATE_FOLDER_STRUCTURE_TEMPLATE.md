@@ -5,8 +5,8 @@ Tuân theo [quy tắc chung](../AGENTS.md). Đây là gợi ý, không phải c�
 Cấu trúc hiện có đủ để bắt đầu:
 
 - Notebook ở gốc để khám phá, xử lý, huấn luyện và đánh giá.
-- dataset/ chứa CSV gốc; không ghi đè dữ liệu.
-- doc/ chứa đề bài và tài liệu môn học.
+- datasets/ chứa CSV gốc; không ghi đè dữ liệu.
+- docs/ chứa đề bài và tài liệu môn học.
 - agents/ chứa quy tắc và template.
 - README.md ghi cách chạy, kết quả và giới hạn.
 - AI_USAGE.md ghi hỗ trợ đáng kể của AI.

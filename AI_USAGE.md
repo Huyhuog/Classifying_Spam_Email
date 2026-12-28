@@ -12,11 +12,11 @@ Cung cấp nguồn dữ liệu, chốt phân công, split trước EDA và hạn
 
 ## 4. Important AI-generated components
 
-[Quy tắc](agents/AGENTS.md), tài liệu nhóm, module data/split/EDA và [báo cáo EDA](doc/EDA.md).
+[Quy tắc](agents/AGENTS.md), tài liệu nhóm, module data/split/EDA và [báo cáo EDA](docs/EDA.md).
 
 ## 5. Prompts purpose
 
-Gộp hai nguồn, split trước EDA, bổ sung biểu đồ PNG và kết luận bàn giao TV4.
+Gộp nguồn, split trước EDA, bổ sung biểu đồ và sửa đường dẫn sang datasets/docs sau đổi tên thư mục.
 
 ## 6. Student modifications
 

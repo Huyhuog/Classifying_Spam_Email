@@ -12,7 +12,7 @@
 | Tác giả trên Kaggle | jackksoncsie |
 | URL | https://www.kaggle.com/datasets/jackksoncsie/spam-email-dataset/data |
 | License | GNU Lesser General Public License 3.0|
-| File gốc trong repo | `dataset/emails.csv` |
+| File gốc trong repo | `datasets/emails.csv` |
 | SHA-256 | `52c5305aa14dccda9735e4b9a821604cc2893914b3d8de5458e451bb4555b0ee` |
 
 ## Nguồn mới
@@ -23,7 +23,7 @@
 | Tác giả trên Kaggle | venky73 |
 | URL | https://www.kaggle.com/datasets/venky73/spam-mails-dataset |
 | License | CC0: Public Domain |
-| File gốc trong repo | [spam_ham_dataset.csv](../dataset/spam_ham_dataset.csv) |
+| File gốc trong repo | [spam_ham_dataset.csv](../datasets/spam_ham_dataset.csv) |
 | SHA-256 | `65386c0361eb99c0be3835d6488cbb9dda2ae0575eb37d2ab543c52a2c7619cb` |
 
 File này được giữ nguyên như bản tải xuống. Cột đầu có tên rỗng là chỉ số từ `0` đến `5170`; các cột dữ liệu còn lại là `label`, `text`, `label_num`.
@@ -32,8 +32,8 @@ File này được giữ nguyên như bản tải xuống. Cột đầu có tên
 
 | Nguồn | Số bản ghi | Ham (`0`) | Spam (`1`) | Nội dung duy nhất* | Dòng dư do lặp* |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `dataset/emails.csv` hiện có | 5.728 | 4.360 | 1.368 | 5.532 | 196 |
-| `dataset/spam_ham_dataset.csv` | 5.171 | 3.672 | 1.499 | 4.894 | 277 |
+| `datasets/emails.csv` hiện có | 5.728 | 4.360 | 1.368 | 5.532 | 196 |
+| `datasets/spam_ham_dataset.csv` | 5.171 | 3.672 | 1.499 | 4.894 | 277 |
 
 - CSV mới có 5.171 bản ghi; không thiếu `text`, `label` hoặc `label_num`.
 - Nhãn chữ và nhãn số khớp trên toàn bộ file: `ham = 0`, `spam = 1`.
@@ -55,7 +55,7 @@ Các số liệu trên được lấy bằng Python `csv.DictReader`, đọc CSV
 Khi cần kiểm tra lại checksum từ thư mục gốc repo:
 
 ```bash
-sha256sum dataset/spam_ham_dataset.csv
+sha256sum datasets/spam_ham_dataset.csv
 ```
 
 ## Hướng dẫn chuẩn bị và split
@@ -68,10 +68,10 @@ Có thể tạo các tập cố định bằng Python khi môi trường đã c�
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-old = pd.read_csv("dataset/emails.csv")[["text", "spam"]].copy()
+old = pd.read_csv("datasets/emails.csv")[["text", "spam"]].copy()
 old["source"] = "emails.csv"
 
-new = pd.read_csv("dataset/spam_ham_dataset.csv")[["text", "label_num"]]
+new = pd.read_csv("datasets/spam_ham_dataset.csv")[["text", "label_num"]]
 new = new.rename(columns={"label_num": "spam"})
 new["spam"] = new["spam"].map({"0": 0, "1": 1}).fillna(new["spam"])
 new["spam"] = pd.to_numeric(new["spam"], errors="raise").astype(int)
@@ -105,7 +105,7 @@ validation, test = train_test_split(
 for name, split in [
     ("train", train), ("validation", validation), ("test", test)
 ]:
-    split.to_csv(f"dataset/{name}.csv", index=False)
+    split.to_csv(f"datasets/{name}.csv", index=False)
     print(name, len(split), split["spam"].value_counts().sort_index().to_dict())
 ```
 
@@ -122,9 +122,9 @@ Chạy toàn bộ [notebook](../notebook/classifying_spam_email.ipynb) từ kern
 
 | Tập | Tổng số dòng | Ham | Spam |
 | --- | ---: | ---: | ---: |
-| [Train](../dataset/train.csv) | 7.284 | 5.304 | 1.980 |
-| [Validation](../dataset/validation.csv) | 1.561 | 1.137 | 424 |
-| [Test](../dataset/test.csv) | 1.562 | 1.137 | 425 |
+| [Train](../datasets/train.csv) | 7.284 | 5.304 | 1.980 |
+| [Validation](../datasets/validation.csv) | 1.561 | 1.137 | 424 |
+| [Test](../datasets/test.csv) | 1.562 | 1.137 | 425 |
 
 Ba tập dùng seed 42, phân tầng theo nhãn, không giao nhau theo record_id hoặc khóa nội dung. Giữ text gốc, spam, source và record_id; source là nguồn của bản được giữ sau gộp trùng, không là đặc trưng model.
 

@@ -118,7 +118,7 @@ def write_report(root, train, audit, splits):
     output = root / "reports" / "eda"
     output.mkdir(parents=True, exist_ok=True)
     hashes = {
-        name: hashlib.sha256((root / "dataset" / name).read_bytes()).hexdigest()
+        name: hashlib.sha256((root / "datasets" / name).read_bytes()).hexdigest()
         for name in ["emails.csv", "spam_ham_dataset.csv"]
     }
     split_rows = []
@@ -132,7 +132,7 @@ def write_report(root, train, audit, splits):
         "packages": {name: version(name) for name in ["pandas", "scikit-learn", "matplotlib"]},
         "audit": audit, "splits": split_rows,
         "split_sha256": {
-            name: hashlib.sha256((root / "dataset" / f"{name}.csv").read_bytes()).hexdigest()
+            name: hashlib.sha256((root / "datasets" / f"{name}.csv").read_bytes()).hexdigest()
             for name in splits
         },
     }
@@ -184,10 +184,10 @@ def write_report(root, train, audit, splits):
     text += "- Đặc trưng đề xuất: TF-IDF unigram làm mốc; thử bigram, độ dài và dấu hiệu !/$/HTML theo kế hoạch phát triển. Giữ tín hiệu trước khi xóa dấu câu; chưa khẳng định các đề xuất giúp tăng điểm.\n"
     text += "- Không tự động xóa enron, tên riêng hoặc subject chỉ vì chúng phổ biến; kiểm tra nguy cơ lệch nguồn và đánh giá lựa chọn bằng validation.\n"
     text += "- Chỉ fit preprocessing học từ dữ liệu và TF-IDF trên train. Không resampling validation/test; nếu cần cân bằng train phải ghi rõ và xử lý trong fold train khi cross-validation.\n"
-    text += "- TV4 nhận ba tập cố định [train](../dataset/train.csv), [validation](../dataset/validation.csv), [test](../dataset/test.csv). Chưa preprocessing mô hình hoặc trích xuất TF-IDF trong báo cáo này.\n\n"
+    text += "- TV4 nhận ba tập cố định [train](../datasets/train.csv), [validation](../datasets/validation.csv), [test](../datasets/test.csv). Chưa preprocessing mô hình hoặc trích xuất TF-IDF trong báo cáo này.\n\n"
     text += "## 5. Tái lập và giới hạn\n\n"
     text += "Chạy toàn bộ [notebook](../notebook/classifying_spam_email.ipynb) từ kernel sạch. Notebook tự xác định thư mục gốc khi mở tại root hoặc notebook/, không tải tài nguyên qua mạng. Đầu ra được tái tạo theo thứ tự nguồn cố định và seed 42.\n\n"
     text += "Checksum, phiên bản thư viện, audit và số dòng: [data_audit.json](../reports/eda/data_audit.json). Không so sánh checksum giữa hai lần chạy nếu đã đổi file gốc mà chưa ghi nhận phiên bản dữ liệu.\n\n"
     text += "Chưa huấn luyện mô hình, chưa EDA nội dung validation/test, chưa xác minh lại giấy phép; không kết luận độ chính xác hoặc khả năng tổng quát hóa từ EDA.\n"
-    (root / "doc" / "EDA.md").write_text(text, encoding="utf-8")
+    (root / "docs" / "EDA.md").write_text(text, encoding="utf-8")
     return manifest
