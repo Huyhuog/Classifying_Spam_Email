@@ -6,7 +6,7 @@ Các rule chung và template được giữ tại [chỉ mục agents](README.md
 
 ## 1. Mục tiêu và phạm vi
 
-- Làm bài tập phân loại email spam theo [đề bài PDF](../doc/ML%20project_%20Classifying%20Spam%20Emails.pdf).
+- Làm bài tập phân loại email spam theo [đề bài PDF](../docs/ML%20project_%20Classifying%20Spam%20Emails.pdf).
 - Ưu tiên đúng yêu cầu, gọn, dễ hiểu, dễ chạy lại và dễ trình bày. Không tự đặt thêm tiêu chí chấm điểm.
 - Làm phần tối thiểu đáp ứng đầy đủ yêu cầu. Không tự thêm tính năng, lớp trung gian, kiến trúc hoặc cấu hình cho nhu cầu chưa có.
 - Nếu yêu cầu chưa rõ hoặc lựa chọn làm thay đổi hướng bài, trao đổi và chốt trước khi triển khai.
@@ -23,7 +23,7 @@ Các rule chung và template được giữ tại [chỉ mục agents](README.md
 
 ## 3. Dữ liệu và mô hình
 
-- Giữ nguyên [CSV gốc](../dataset/emails.csv). Xử lý trên dữ liệu đã nạp hoặc lưu đầu ra riêng.
+- Giữ nguyên [CSV gốc](../datasets/emails.csv). Xử lý trên dữ liệu đã nạp hoặc lưu đầu ra riêng.
 - Nguồn dữ liệu do thành viên cung cấp: [Kaggle — Spam email Dataset](https://www.kaggle.com/datasets/jackksoncsie/spam-email-dataset/data). Chưa đối chiếu CSV trong dự án với bản trên Kaggle hoặc xác minh giấy phép; không ghi là đã xác minh khi chưa kiểm tra.
 - Trước khi huấn luyện, kiểm tra các cột `text`, `spam`, dữ liệu thiếu, nhãn hợp lệ (`0`: không spam, `1`: spam) và bản ghi trùng. Ghi rõ cách xử lý; không tự gán nhãn cho dữ liệu thiếu hoặc nhãn không hợp lệ.
 - Không để cùng nội dung email xuất hiện ở cả tập huấn luyện và kiểm thử. Nếu cùng nội dung có nhãn mâu thuẫn, kiểm tra và giải thích cách xử lý trước khi dùng.

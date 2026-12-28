@@ -2,7 +2,7 @@
 
 ## Trạng thái
 
-Đã thêm CSV gốc của nguồn Kaggle vào thư mục `dataset/`. `dataset/emails.csv` hiện có được giữ nguyên. Chưa tạo các tập train/validation/test, chưa làm sạch nội dung email và chưa huấn luyện mô hình.
+Đã gộp hai nguồn, kiểm tra đầu vào, tạo ba tập cố định và EDA chi tiết trên train bằng [notebook](../notebook/classifying_spam_email.ipynb). Hai CSV gốc được giữ nguyên. Chưa triển khai preprocessing mô hình, TF-IDF hoặc huấn luyện. Xem [báo cáo EDA và bàn giao TV4](EDA.md).
 
 ## Nguồn hiện có (`emails.csv`)
 
@@ -12,8 +12,8 @@
 | Tác giả trên Kaggle | jackksoncsie |
 | URL | https://www.kaggle.com/datasets/jackksoncsie/spam-email-dataset/data |
 | License | GNU Lesser General Public License 3.0|
-| File gốc trong repo | `dataset/emails.csv` |
-| SHA-256 | `a5d0d75d15d370ef2dd3229b30204b18deab6d3fd249206e89a2c58f901bcc77` |
+| File gốc trong repo | `datasets/emails.csv` |
+| SHA-256 | `52c5305aa14dccda9735e4b9a821604cc2893914b3d8de5458e451bb4555b0ee` |
 
 ## Nguồn mới
 
@@ -23,7 +23,7 @@
 | Tác giả trên Kaggle | venky73 |
 | URL | https://www.kaggle.com/datasets/venky73/spam-mails-dataset |
 | License | CC0: Public Domain |
-| File gốc trong repo | [`spam_ham_dataset.csv`](spam_ham_dataset.csv) |
+| File gốc trong repo | [spam_ham_dataset.csv](../datasets/spam_ham_dataset.csv) |
 | SHA-256 | `65386c0361eb99c0be3835d6488cbb9dda2ae0575eb37d2ab543c52a2c7619cb` |
 
 File này được giữ nguyên như bản tải xuống. Cột đầu có tên rỗng là chỉ số từ `0` đến `5170`; các cột dữ liệu còn lại là `label`, `text`, `label_num`.
@@ -32,14 +32,14 @@ File này được giữ nguyên như bản tải xuống. Cột đầu có tên
 
 | Nguồn | Số bản ghi | Ham (`0`) | Spam (`1`) | Nội dung duy nhất* | Dòng dư do lặp* |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `dataset/emails.csv` hiện có | 5.728 | 4.360 | 1.368 | 5.532 | 196 |
-| `dataset/spam_ham_dataset.csv` | 5.171 | 3.672 | 1.499 | 4.894 | 277 |
+| `datasets/emails.csv` hiện có | 5.728 | 4.360 | 1.368 | 5.532 | 196 |
+| `datasets/spam_ham_dataset.csv` | 5.171 | 3.672 | 1.499 | 4.894 | 277 |
 
 - CSV mới có 5.171 bản ghi; không thiếu `text`, `label` hoặc `label_num`.
 - Nhãn chữ và nhãn số khớp trên toàn bộ file: `ham = 0`, `spam = 1`.
 - Trong CSV mới có 241 nhóm nội dung lặp; không có nhóm lặp nào có nhãn mâu thuẫn.
 - So với nguồn hiện có, có 19 nội dung trùng; tất cả cùng nhãn ham. Không thấy xung đột nhãn giữa hai nguồn.
-- Sau khi gộp hai nguồn và gộp các nội dung trùng, ước tính có **10.407 nội dung duy nhất**: 7.578 ham và 2.829 spam.
+- Sau khi gộp và kiểm tra các nội dung trùng, hiện có **10.407 nội dung duy nhất**: 7.578 ham và 2.829 spam.
 
 \* Khóa phát hiện trùng chỉ dùng để so sánh: chuyển chữ thường, bỏ khoảng trắng đầu/cuối và đổi nhiều khoảng trắng liên tiếp thành một dấu cách. Nội dung gốc không bị sửa. Cách này không phát hiện các email gần giống nhưng có khác biệt trong văn bản.
 
@@ -55,7 +55,7 @@ Các số liệu trên được lấy bằng Python `csv.DictReader`, đọc CSV
 Khi cần kiểm tra lại checksum từ thư mục gốc repo:
 
 ```bash
-sha256sum dataset/spam_ham_dataset.csv
+sha256sum datasets/spam_ham_dataset.csv
 ```
 
 ## Hướng dẫn chuẩn bị và split
@@ -68,10 +68,10 @@ Có thể tạo các tập cố định bằng Python khi môi trường đã c�
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-old = pd.read_csv("dataset/emails.csv")[["text", "spam"]].copy()
+old = pd.read_csv("datasets/emails.csv")[["text", "spam"]].copy()
 old["source"] = "emails.csv"
 
-new = pd.read_csv("dataset/spam_ham_dataset.csv")[["text", "label_num"]]
+new = pd.read_csv("datasets/spam_ham_dataset.csv")[["text", "label_num"]]
 new = new.rename(columns={"label_num": "spam"})
 new["spam"] = new["spam"].map({"0": 0, "1": 1}).fillna(new["spam"])
 new["spam"] = pd.to_numeric(new["spam"], errors="raise").astype(int)
@@ -105,7 +105,7 @@ validation, test = train_test_split(
 for name, split in [
     ("train", train), ("validation", validation), ("test", test)
 ]:
-    split.to_csv(f"dataset/{name}.csv", index=False)
+    split.to_csv(f"datasets/{name}.csv", index=False)
     print(name, len(split), split["spam"].value_counts().sort_index().to_dict())
 ```
 
@@ -116,3 +116,25 @@ Tỷ lệ đạt xấp xỉ 70/15/15; số dòng thực tế lệch tối đa do
 - Nhóm xác nhận bảng thống nhất cho hai nguồn email, cách xử lý nhóm trùng và thống kê split.
 - Sau khi thống nhất, tạo và kiểm tra ba file split; chưa đánh dấu checkpoint collect/split hoàn thành trước khi có đầu ra thực tế.
 - EDA chi tiết thực hiện trên train theo pipeline nhóm. Không ghi nhận kết quả mô hình ở giai đoạn này.
+## Cách chạy và bàn giao hiện tại
+
+Chạy toàn bộ [notebook](../notebook/classifying_spam_email.ipynb) từ kernel sạch. Logic dùng [module dữ liệu](../src/data.py), [split](../src/split.py) và [EDA](../src/eda.py); không chạy lại đoạn split riêng khác với các thành viên.
+
+| Tập | Tổng số dòng | Ham | Spam |
+| --- | ---: | ---: | ---: |
+| [Train](../datasets/train.csv) | 7.284 | 5.304 | 1.980 |
+| [Validation](../datasets/validation.csv) | 1.561 | 1.137 | 424 |
+| [Test](../datasets/test.csv) | 1.562 | 1.137 | 425 |
+
+Ba tập dùng seed 42, phân tầng theo nhãn, không giao nhau theo record_id hoặc khóa nội dung. Giữ text gốc, spam, source và record_id; source là nguồn của bản được giữ sau gộp trùng, không là đặc trưng model.
+
+Checksum emails.csv được cập nhật theo file hiện tại trong repo; giá trị cũ trong tài liệu không khớp. Chưa xác minh nguyên nhân khác byte và không kết luận dữ liệu nguồn đã bị thay đổi nội dung. Lần triển khai EDA kiểm tra lại hash trước/sau và không sửa hai CSV gốc. Thông tin nguồn/license ở trên được giữ theo bàn giao trước, chưa xác minh lại độc lập.
+
+Chi tiết phiên bản thư viện, checksum file gốc/split và audit: [data_audit.json](../reports/eda/data_audit.json). Báo cáo và hướng đi: [EDA.md](EDA.md); ảnh PNG nằm trong [reports/eda/figures](../reports/eda/figures/).
+
+## Việc còn lại
+
+- TV4 nhận ba tập cố định và kết luận EDA để triển khai preprocessing/TF-IDF; chỉ fit trên train.
+- Kiểm tra lại trùng chéo và nội dung rỗng sau preprocessing.
+- Đối chiếu thêm nguồn/giấy phép nếu cần phân phối dữ liệu; không đánh đồng kiểm tra schema với xác minh toàn bộ nhãn hoặc quyền sử dụng.
+- Chưa huấn luyện, đánh giá mô hình hoặc khẳng định khả năng tổng quát hóa từ EDA.

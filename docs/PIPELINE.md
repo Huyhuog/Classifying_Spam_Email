@@ -5,10 +5,10 @@ Kế hoạch theo [đề bài](ML%20project_%20Classifying%20Spam%20Emails.pdf),
 ## 1. Mục tiêu
 
 - Thu thập và thống nhất dữ liệu email có nhãn spam (1), không spam (0); giữ nguyên bản gốc và ghi nguồn.
-- Giai đoạn 1: TF-IDF + ba mô hình Naive Bayes, Logistic Regression và SVM, chọn mô hình bằng validation.
+- Phát triển và lựa chọn mô hình trong một luồng: baseline TF-IDF + Naive Bayes, Logistic Regression, SVM → Feature Engineering → Hyperparameter Tuning → Ensemble → chốt phương án bằng validation.
 - Chia train/validation/test **70% / 15% / 15% trước EDA chi tiết và preprocessing mô hình**, tránh leakage.
 - Đánh giá test cuối, phân tích lỗi, lưu/load mô hình bằng joblib và dự đoán email mới.
-- Giai đoạn 2: Feature Engineering, Hyperparameter Tuning và Ensemble Methods, tách riêng sau khi luồng cơ bản chạy được.
+- Ghi kết quả từng thử nghiệm riêng để biết thay đổi nào có ích; chỉ đánh giá test sau khi chốt toàn bộ thử nghiệm.
 - Mỗi thành viên có phần kỹ thuật và báo cáo tương ứng. Không tự đặt ngưỡng accuracy/F1 khi chưa có yêu cầu hoặc thực nghiệm.
 
 ## 2. Input và output
@@ -21,7 +21,7 @@ Kế hoạch theo [đề bài](ML%20project_%20Classifying%20Spam%20Emails.pdf),
 | EDA sau split | Chủ yếu tập train | Thống kê, biểu đồ, đánh giá Size/Quality/Diversity/Relevance và kết luận hướng xử lý, đề xuất đặc trưng |
 | Preprocessing | Ba tập đã cố định và kết luận EDA trên train | Hàm/quy trình dùng chung, dữ liệu xử lý của từng tập và thống kê ảnh hưởng |
 | TF-IDF | Văn bản đã xử lý | Vectorizer fit trên train; ma trận thưa của ba tập có cùng số cột |
-| Huấn luyện và validation | Đặc trưng train/validation và nhãn | Ba mô hình đã fit, bảng so sánh validation và lựa chọn được chốt |
+| Phát triển mô hình và validation | Đặc trưng train/validation và nhãn | Baseline ba mô hình, thử nghiệm đặc trưng/tuning/ensemble, bảng so sánh validation và phương án được chốt |
 | Kiểm thử cuối | Mô hình đã chốt và test | Metric, confusion matrix, phân tích lỗi và giới hạn |
 | Dự đoán mới | Pipeline đã fit và chuỗi email | Nhãn 0/1 và diễn giải; lỗi rõ nếu đầu vào không hợp lệ |
 
@@ -36,20 +36,20 @@ Không biến dự đoán của model thành nhãn thật để bổ sung dữ l
 - Kiểm tra trùng giữa các nguồn, chia tập phân tầng và giữ nguyên tập chia cho cả ba mô hình.
 - EDA trên train để hiểu phân bố, chất lượng và đề xuất hướng đi.
 - Preprocessing nhất quán, TF-IDF chỉ học từ train.
-- So sánh ba mô hình trên validation, đánh giá test cuối, dự đoán email mới.
+- So sánh baseline, cải tiến đặc trưng, tuning và ensemble trên validation; chốt phương án trước đánh giá test cuối và dự đoán email mới.
 
 ### Đặc trưng và mô hình
 
-- Giai đoạn 1 dùng TF-IDF từ text; spam là nhãn đích, không phải đặc trưng.
+- Đặc trưng ban đầu dùng TF-IDF từ text; spam là nhãn đích, không phải đặc trưng.
 - Mô hình: MultinomialNB, LogisticRegression và LinearSVC (SVM tuyến tính).
 - Kiểm tra tiền tố Subject: trong train trước khi đề xuất xử lý; không giả định CSV có cột người gửi/người nhận.
-- Giai đoạn 2 cân nhắc word frequency/CountVectorizer, n-grams, tần suất ký tự !/$/chữ hoa, tuning alpha/C và ensemble. Chỉ chọn bằng train/validation.
+- Trong cùng luồng phát triển, thử đặc trưng phù hợp từ word frequency/CountVectorizer, n-grams hoặc tần suất ký tự !/$/chữ hoa; tuning alpha/C và thử ensemble. Không bắt buộc thử mọi biến thể; chỉ chọn bằng train/validation.
 
 ## 4. Constraints và chống leakage
 
 ### Trước split: chỉ collect và kiểm tra đầu vào
 
-- Giữ nguyên [CSV hiện có](../dataset/emails.csv) và mọi file thu thập mới; ghi nguồn, ngôn ngữ, nhãn và tình trạng xác minh quyền sử dụng.
+- Giữ nguyên [CSV hiện có](../datasets/emails.csv) và mọi file thu thập mới; ghi nguồn, ngôn ngữ, nhãn và tình trạng xác minh quyền sử dụng.
 - Kiểm tra schema, nhãn thiếu/ngoài 0–1, text thiếu hoặc sai kiểu. Loại và thống kê dòng không đủ điều kiện; không tự gán nhãn.
 - Kiểm tra trùng giữa các nguồn bằng khóa cố định (thống nhất xuống dòng, chữ thường và khoảng trắng), chỉ phục vụ phát hiện trùng/nhóm trước chia. Đây không phải bước học đặc trưng hoặc preprocessing mô hình.
 - Cùng khóa và cùng nhãn giữ một bản; cùng khóa nhưng nhãn mâu thuẫn loại cả nhóm và báo số lượng. Không chia các bản của cùng email sang nhiều tập.
@@ -76,9 +76,9 @@ Không biến dự đoán của model thành nhãn thật để bổ sung dữ l
 
 ### Đánh giá và phạm vi
 
-- So sánh ba mô hình cùng tập chia, cùng biểu diễn đặc trưng và cách tính metric. Chọn bằng F1 spam trên validation, xem thêm precision/recall; nếu bằng nhau, ưu tiên phương án đơn giản hơn.
+- Giữ cùng tập chia và cách tính metric cho mọi thử nghiệm; khi so sánh ba mô hình trong một cấu hình đặc trưng, dùng cùng biểu diễn đầu vào. Chọn bằng F1 spam trên validation, xem thêm precision/recall; nếu bằng nhau, ưu tiên phương án đơn giản hơn.
 - Không tuning theo test hoặc tự refit trên train + validation trong kế hoạch hiện tại.
-- Nếu làm Giai đoạn 2 trong cùng lần nộp, chỉ đánh giá test cuối sau khi chốt cả phần mở rộng. Nếu test đã dùng để điều chỉnh hướng đi, không coi nó là đánh giá cuối độc lập cho các thử nghiệm tiếp theo.
+- Baseline, Feature Engineering, Hyperparameter Tuning và Ensemble đều thuộc phần phát triển/chọn mô hình trước test cuối. Nếu test đã dùng để điều chỉnh hướng đi, không coi nó là đánh giá cuối độc lập cho các thử nghiệm tiếp theo.
 - Chạy cục bộ, không tự thêm website/API/GPU. Phụ thuộc mới phải được duyệt; không đưa dữ liệu nhạy cảm vào output, tài liệu hoặc Git.
 - Không tự gán ngày hoàn thành các bước sau collect hoặc hạn nộp chính thức; không ghi kết quả chưa đo.
 
@@ -92,9 +92,11 @@ Kiểm tra đầu vào và trùng/nhóm
 Split 70/15/15
  ├─ Train → EDA → Kết luận hướng xử lý và đề xuất đặc trưng
  │                    ↓
- │          Xây dựng preprocessing → Fit TF-IDF → Train NB/LR/SVM
- ├─ Validation → Cùng preprocessing → Transform → So sánh/chốt cấu hình
- └─ Test → Cùng preprocessing → Transform → Đánh giá cuối sau khi chốt
+ │          Preprocessing → Đặc trưng ban đầu → Baseline NB/LR/SVM
+ │                    ↓
+ │          Thử đặc trưng → Tuning → Ensemble (fit trên train)
+ ├─ Validation → Cùng quy trình đã fit → So sánh từng thử nghiệm/chốt phương án
+ └─ Test → Quy trình đã chốt → Đánh giá cuối sau toàn bộ thử nghiệm
 
 Email mới → Cùng preprocessing + vectorizer/model đã fit → Dự đoán
 ```
@@ -112,20 +114,26 @@ Báo riêng metric validation/test: accuracy, precision, recall, F1 spam (pos_la
 | Phần việc | Người phụ trách | Đầu ra bàn giao |
 | --- | --- | --- |
 | Collect → Kiểm tra đầu vào → Split → EDA trên train | **TV1 — Thái Nguyễn** | Nguồn dữ liệu, schema/nhãn thống nhất, thống kê kiểm tra đầu vào, ba tập 70/15/15 cố định, EDA train và kết luận hướng preprocessing/đề xuất đặc trưng. **Không phụ trách triển khai preprocessing** |
-| Preprocessing & Features | **TV4 — Huỳnh Hương** | Nhận tập chia/kết luận EDA từ TV1; triển khai xử lý dùng chung, kiểm tra trùng chéo/rỗng sau xử lý; fit TF-IDF trên train, transform validation/test |
-| Model 1 — Naive Bayes | TV2 — Thế Anh | Train MultinomialNB trên train và đánh giá validation |
-| Model 2 — Logistic Regression | TV3 — Minh Quân | Train LogisticRegression trên train và đánh giá validation |
-| Model 3 — SVM & Chốt model | TV5 — Long | Train LinearSVC, tổng hợp bảng so sánh ba mô hình và chốt cấu hình theo validation |
+| Preprocessing & Features | **TV4 — Huỳnh Hương** | Nhận tập chia/kết luận EDA từ TV1; triển khai xử lý dùng chung, kiểm tra trùng chéo/rỗng; tạo TF-IDF ban đầu và thử đặc trưng, chỉ fit trên train |
+| Model 1 — Naive Bayes | TV2 — Thế Anh | Train baseline MultinomialNB, tuning alpha, đánh giá validation và phối hợp ensemble |
+| Model 2 — Logistic Regression | TV3 — Minh Quân | Train baseline LogisticRegression, tuning C, đánh giá validation và phối hợp ensemble |
+| Model 3 — SVM & Chốt model | TV5 — Long | Train baseline LinearSVC, tuning C, phối hợp ensemble; tổng hợp thử nghiệm và chốt phương án đơn/ensemble bằng validation |
 | Final Evaluation | TV6 — Kha Bình | Đánh giá cuối mô hình đã chốt trên test, confusion matrix, phân tích lỗi và giới hạn |
 | Deployment & Integration | TV7 — Quyền Anh | Lưu/load Pipeline bằng joblib, dự đoán mới, tích hợp script/notebook, tổng hợp báo cáo và hướng dẫn chạy |
 
-### Giai đoạn 2 — Additional Considerations
+### Phát triển và lựa chọn mô hình — gồm Additional Considerations
 
-Sau khi luồng cơ bản chạy thông suốt trên train/validation:
+Thực hiện trong cùng một phần công việc, theo thứ tự sau. Mỗi bước ghi cấu hình và kết quả validation riêng; giữ cố định tập chia, tránh thay mọi thứ cùng lúc.
 
-- Feature Engineering: TV4 chủ trì; TV1 hỗ trợ bằng kết luận EDA.
-- Hyperparameter Tuning: TV2, TV3, TV5 phụ trách alpha/C của mô hình mình; cross-validation phải fit đặc trưng trong từng fold train.
-- Ensemble Methods: nhóm mô hình TV2, TV3, TV5 thử VotingClassifier hoặc phương án ensemble được nhóm chốt. Không tự triển khai toàn bộ Random Forest/Boosting chỉ vì PDF nêu ví dụ.
+| Bước | Thực hiện | Phụ trách | Kết quả cần ghi |
+| --- | --- | --- | --- |
+| Baseline | TF-IDF ban đầu + ba mô hình NB/LR/SVM với cấu hình cơ bản | TV4 cung cấp đặc trưng; TV2, TV3, TV5 train | Metric validation của ba mô hình làm mốc so sánh |
+| Feature Engineering | Thử cách biểu diễn phù hợp kết luận EDA; giữ nguyên cấu hình mô hình để đánh giá ảnh hưởng của đặc trưng | TV4 chủ trì; TV1 hỗ trợ bằng kết luận EDA; nhóm mô hình chạy thử | Cấu hình đặc trưng, metric và thay đổi so với baseline |
+| Hyperparameter Tuning | Tuning alpha của NB, C của LR/SVM trên biểu diễn đã chọn | TV2, TV3, TV5 theo mô hình phụ trách | Tham số đã thử, kết quả validation và cấu hình được giữ |
+| Ensemble Methods | Thử VotingClassifier với các mô hình đã phát triển; LinearSVC không có predict_proba nên dùng hard voting trong phương án này | TV2, TV3, TV5 | Metric ensemble so với mô hình đơn tốt nhất |
+| Chốt phương án | Chọn mô hình đơn hoặc ensemble bằng validation, ghi lý do và cấu hình đầy đủ | TV5 tổng hợp; TV4 và nhóm mô hình phối hợp | Một phương án cuối để TV6 đánh giá test |
+
+Cross-validation phải fit preprocessing/đặc trưng trong từng fold train. Không cần tự triển khai thêm toàn bộ Random Forest/Boosting; ensemble không mặc định tốt hơn mô hình đơn. TV6 dùng cùng cách tính metric để hỗ trợ kiểm tra bảng so sánh, không dùng test chọn phương án.
 
 ### Phối hợp
 
@@ -141,8 +149,8 @@ Sau khi luồng cơ bản chạy thông suốt trên train/validation:
 | --- | --- | --- | --- |
 | M1 — Collect hoàn tất | Đủ file nguồn dự kiến, danh sách nguồn, schema/nhãn và vấn đề chưa xác minh; chưa đồng nghĩa đã preprocess | Nguồn dữ liệu | TV1 tổng hợp, cả nhóm hỗ trợ |
 | M2 — Split và EDA | Đầu vào đủ điều kiện, ba tập 70/15/15, EDA trên train, kết luận hướng xử lý và đề xuất đặc trưng | M1 | TV1 |
-| M3 — Preprocessing và features | Quy trình dùng chung, không trùng chéo, thống kê xử lý, TF-IDF chỉ fit trên train | M2 | TV4 |
-| M4 — Mô hình & Validation | Ba mô hình chạy được, bảng so sánh validation và cấu hình chốt; nếu làm Giai đoạn 2 thì hoàn tất lựa chọn trước test cuối | M3 | TV2, TV3, TV5 |
+| M3 — Preprocessing và features ban đầu | Quy trình dùng chung, không trùng chéo, thống kê xử lý, TF-IDF ban đầu chỉ fit trên train | M2 | TV4 |
+| M4 — Phát triển & Chọn mô hình | Có baseline ba mô hình, kết quả Feature Engineering/tuning/ensemble, bảng so sánh validation và một phương án cuối được chốt | M3 | TV4 phối hợp TV2, TV3, TV5; TV5 tổng hợp |
 | M5 — Đánh giá cuối | Đủ metric test và phân tích lỗi, không chọn lại mô hình theo test | M4 | TV6 |
 | M6 — Bàn giao | Lưu/load Pipeline, dự đoán mới, notebook gọi module chạy được và báo cáo thống nhất | M5 | TV7 và cả nhóm |
 
@@ -155,7 +163,8 @@ Hạn collect là **hết thứ Năm 24/12/2026** theo [timeline](TIMELINE.md). 
 - [ ] EDA chủ yếu trên train, có kết luận phương pháp và đề xuất đặc trưng.
 - [ ] Preprocessing dùng chung cho ba tập; mọi bước học/TF-IDF chỉ fit trên train.
 - [ ] Có kiểm tra trùng chéo/rỗng sau preprocessing và xử lý minh bạch.
-- [ ] Ba mô hình dùng cùng đặc trưng và cách đánh giá; test chỉ dùng sau khi chốt.
+- [ ] Trong mỗi cấu hình đặc trưng, ba mô hình dùng cùng đầu vào/cách đánh giá; có bảng kết quả baseline, đặc trưng, tuning và ensemble riêng.
+- [ ] Chốt mô hình đơn hoặc ensemble bằng validation trước khi đánh giá test cuối.
 - [ ] Có kiểm tra đầu vào dự đoán lỗi, load Pipeline tin cậy và chạy lại từ kernel sạch.
 - [ ] Script thực hiện xử lý; notebook gọi và trình bày, Markdown ghi kết luận; báo cáo dùng kết quả thực tế.
 
@@ -169,7 +178,7 @@ Hạn collect là **hết thứ Năm 24/12/2026** theo [timeline](TIMELINE.md). 
 | Nội dung thành rỗng hoặc mất tín hiệu do làm sạch | Ghi thống kê từng tập, giữ lý do xử lý từ train và kiểm tra đặc trưng trước khi xóa dấu câu |
 | TV1 thành nút cổ chai | Nhóm hỗ trợ collect; bàn giao rõ nguồn và schema; TV1 không ôm triển khai preprocessing |
 | Dữ liệu chưa đủ trước hạn collect | Báo phần thiếu trước hết 24/12, chốt nguồn đã có và vấn đề còn mở; không tự lấy nhãn dự đoán làm thật |
-| Test bị dùng để cải tiến Giai đoạn 2 | Dời đánh giá test cuối đến sau khi chốt toàn bộ; nếu đã dùng để lựa chọn thì cần bộ đánh giá cuối độc lập khác |
+| Test bị dùng để cải tiến đặc trưng/tuning/ensemble | Giữ test đến khi chốt toàn bộ thử nghiệm; nếu đã dùng để lựa chọn thì cần bộ đánh giá cuối độc lập khác |
 | Xung đột module/notebook hoặc không chạy lại được | Nhánh/commit rõ, kiểm tra sau tích hợp, ghi môi trường và nhờ người khác chạy lại |
 
 Tài liệu cập nhật thiết kế theo note; chưa sửa script/notebook, chạy mô hình hoặc xác minh quyền sử dụng của dữ liệu mới.
