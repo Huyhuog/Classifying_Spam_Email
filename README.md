@@ -14,8 +14,9 @@ Hạn collect: **hết thứ Năm 24/12/2026**, bắt đầu từ 22/12; lịch 
 
 ## 5. Folder structure
 
-- [Notebook](notebook/classifying_spam_email.ipynb): gọi module, hiển thị kết quả EDA và biểu đồ.
+- [Notebook tổng](notebook/classifying_spam_email.ipynb): TV1 ở mục 1–5, preprocessing và features TV4 ở mục 6–7; các phần mô hình 8–10 chưa triển khai.
 - [src/data.py](src/data.py), [src/split.py](src/split.py), [src/eda.py](src/eda.py): kiểm tra/gộp nguồn, split và phân tích train.
+- [src/preprocessing.py](src/preprocessing.py), [src/features.py](src/features.py): logic TV4, dùng lại trong notebook tổng và CLI.
 - [Báo cáo EDA](docs/EDA.md): nhận xét, bốn tiêu chí PDF và kết luận bàn giao TV4.
 - [reports/eda](reports/eda/): năm ảnh PNG, bảng thống kê và audit/checksum tái lập.
 - [tests](tests/): kiểm tra chuẩn bị dữ liệu, split và EDA.
@@ -33,6 +34,8 @@ Chạy lại notebook tái tạo `datasets/train.csv`, `datasets/validation.csv`
 ## 8. Results
 
 Đã hoàn thiện chuẩn bị dữ liệu và EDA train của hai nguồn hiện có. Xem [kết quả và giới hạn](docs/EDA.md); chưa có kết quả huấn luyện hoặc đánh giá mô hình.
+
+Đã tích hợp notebook TV4 vào notebook tổng. Kiểm tra sau làm sạch hiện còn nội dung trùng chéo nên TF-IDF được bỏ qua có chủ đích; chưa đạt mốc bàn giao đặc trưng M3. Xem [trạng thái TV4](docs/PREPROCESSING.md).
 
 ## 9. Limitations
 

@@ -4,7 +4,7 @@ Codex.
 
 ## 2. Main purposes
 
-Hỗ trợ tài liệu, chuẩn bị dữ liệu và EDA có biểu đồ.
+Hỗ trợ tài liệu, chuẩn bị dữ liệu, EDA và tích hợp notebook TV4.
 
 ## 3. Student contributions
 
@@ -16,7 +16,7 @@ Cung cấp nguồn dữ liệu, chốt phân công, split trước EDA và hạn
 
 ## 5. Prompts purpose
 
-Gộp nguồn, split trước EDA, bổ sung biểu đồ và sửa đường dẫn sang datasets/docs sau đổi tên thư mục.
+Chuẩn hóa heading tiếng Anh và ghép preprocessing/features của TV4 vào notebook tổng, giữ kiểm tra chặn trùng chéo.
 
 ## 6. Student modifications
 

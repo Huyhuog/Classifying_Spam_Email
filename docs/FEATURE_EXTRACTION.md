@@ -1,5 +1,7 @@
 # Trích xuất đặc trưng TF-IDF — TV4
 
+Xem mục 7 của [notebook tổng](../notebook/classifying_spam_email.ipynb). Phần TF-IDF chỉ chạy khi kiểm tra trùng chéo đạt; biểu đồ đặc trưng bổ sung hiện là quan sát trên train, chưa phải kết quả mô hình.
+
 ## Cách làm
 
 TF-IDF đổi mỗi email thành một dãy số: từ xuất hiện nhiều trong email nhưng ít gặp ở email khác có trọng số cao hơn.

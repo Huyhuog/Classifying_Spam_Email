@@ -1,5 +1,7 @@
 # Preprocessing và TF-IDF — TV4
 
+Đã ghép các cell vào mục 6–7 của [notebook tổng](../notebook/classifying_spam_email.ipynb). Notebook dùng trực tiếp các tập chia của TV1 trong bộ nhớ; không đọc hoặc chia lại lần nữa. Giữ kiểm tra chặn TF-IDF khi còn trùng chéo.
+
 ## Input và output
 
 - Input: `datasets/train.csv`, `validation.csv`, `test.csv` và kết luận EDA của TV1.
