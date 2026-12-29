@@ -17,6 +17,14 @@ TF-IDF đổi mỗi email thành một dãy số: từ xuất hiện nhiều tro
 
 Chưa bàn giao ma trận cho TV2, TV3, TV5 vì split còn trùng chéo sau làm sạch.
 
-## Bước sau (chưa làm)
+## Đặc trưng bổ sung (Feature Engineering)
 
-Sau khi có baseline, thử bigram, tần suất `!`, `$`, chữ hoa và độ dài email; chọn bằng validation.
+- `extra_features`: số dấu `!`, số ký hiệu `$`, tỷ lệ chữ hoa, độ dài email, đếm từ `text` gốc.
+- `build_engineered_features`: ghép 4 đặc trưng trên với TF-IDF; bộ chia tỷ lệ chỉ fit trên train.
+- Bigram: truyền `ngram_range=(1, 2)`.
+- Lưu ý: dữ liệu train gần như không còn chữ hoa, nên tỷ lệ chữ hoa ít có giá trị.
+- Chưa kết luận cấu hình nào tốt hơn: cần baseline và so sánh trên validation.
+
+## Bước sau
+
+So sánh trên validation: TF-IDF mốc, TF-IDF + bigram, TF-IDF + đặc trưng bổ sung.
