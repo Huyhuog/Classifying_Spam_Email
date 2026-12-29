@@ -1,0 +1,30 @@
+# Trích xuất đặc trưng TF-IDF — TV4
+
+## Cách làm
+
+TF-IDF đổi mỗi email thành một dãy số: từ xuất hiện nhiều trong email nhưng ít gặp ở email khác có trọng số cao hơn.
+
+- Input: cột `clean_text` (xem [PREPROCESSING.md](PREPROCESSING.md)).
+- Cấu hình mốc: unigram, bỏ stop words tiếng Anh.
+- `fit_transform` trên train; chỉ `transform` validation và test.
+- Output: vectorizer và ba ma trận thưa cùng số cột (`src/features.py`).
+
+## Kiểm chứng
+
+`tests/test_features.py` kiểm tra từ chỉ có ở validation/test không lọt vào từ vựng và ba ma trận cùng số cột.
+
+## Trạng thái
+
+Chưa bàn giao ma trận cho TV2, TV3, TV5 vì split còn trùng chéo sau làm sạch.
+
+## Đặc trưng bổ sung (Feature Engineering)
+
+- `extra_features`: số dấu `!`, số ký hiệu `$`, tỷ lệ chữ hoa, độ dài email, đếm từ `text` gốc.
+- `build_engineered_features`: ghép 4 đặc trưng trên với TF-IDF; bộ chia tỷ lệ chỉ fit trên train.
+- Bigram: truyền `ngram_range=(1, 2)`.
+- Lưu ý: dữ liệu train gần như không còn chữ hoa, nên tỷ lệ chữ hoa ít có giá trị.
+- Chưa kết luận cấu hình nào tốt hơn: cần baseline và so sánh trên validation.
+
+## Bước sau
+
+So sánh trên validation: TF-IDF mốc, TF-IDF + bigram, TF-IDF + đặc trưng bổ sung.
