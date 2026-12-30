@@ -15,9 +15,9 @@ Khóa trùng: chữ thường và chuẩn hóa khoảng trắng; giữ nội dun
 
 | split | rows | ham | spam |
 | --- | --- | --- | --- |
-| train | 7284 | 5304 | 1980 |
+| train | 7285 | 5305 | 1980 |
 | validation | 1561 | 1137 | 424 |
-| test | 1562 | 1137 | 425 |
+| test | 1561 | 1136 | 425 |
 
 Split phân tầng 70/15/15 với seed 42; không giao nhau theo record_id hoặc khóa nội dung. Mã dòng gồm tên nguồn và chỉ số bản ghi CSV bắt đầu từ 0.
 
@@ -29,7 +29,7 @@ Spam chiếm 27.18% train. Cần báo precision/recall/F1, không chỉ accuracy
 
 ![length_distribution](../reports/eda/figures/length_distribution.png)
 
-Histogram dùng log(1 + độ dài) để nhìn cả email ngắn và dài; mật độ chuẩn hóa riêng từng nhãn, cùng bins. Đây là biến đổi hiển thị, không phải preprocessing mô hình. Không spam: median 824 ký tự, 181 từ; Spam: median 650 ký tự, 131 từ.
+Histogram dùng log(1 + độ dài) để nhìn cả email ngắn và dài; mật độ chuẩn hóa riêng từng nhãn, cùng bins. Đây là biến đổi hiển thị, không phải preprocessing mô hình. Không spam: median 824 ký tự, 181 từ; Spam: median 663 ký tự, 135 từ.
 
 ![top_tokens](../reports/eda/figures/top_tokens.png)
 
@@ -45,15 +45,15 @@ Tính tỷ lệ email chứa HTML, tiền tố Subject:, ! và $ trên văn bả
 
 | Nguồn giữ lại | Không spam | Spam | Spam (%) |
 | --- | --- | --- | --- |
-| emails.csv | 2901 | 953 | 24.73 |
-| spam_ham_dataset.csv | 2403 | 1027 | 29.94 |
+| emails.csv | 2912 | 985 | 25.28 |
+| spam_ham_dataset.csv | 2393 | 995 | 29.37 |
 
 Tỷ lệ dấu hiệu theo nhãn (% email train):
 
 | spam | HTML | Subject: | ! | $ |
 | --- | --- | --- | --- | --- |
-| Không spam | 0.0 | 100.0 | 18.42 | 10.24 |
-| Spam | 0.0 | 100.0 | 55.05 | 26.16 |
+| Không spam | 0.0 | 100.0 | 18.89 | 9.97 |
+| Spam | 0.0 | 100.0 | 54.8 | 26.16 |
 
 Đối chiếu bảng dấu hiệu trước khi chọn đặc trưng: dấu hiệu có cùng tỷ lệ ở hai lớp chưa cho thấy khả năng phân biệt trong train. Token một ký tự như s/t có thể sinh ra do tách dấu nháy; đây là giới hạn cách đếm từ, cần cân nhắc khi thiết kế tokenizer cho model thay vì coi mọi token phổ biến là từ có nghĩa.
 
@@ -61,7 +61,7 @@ Thống kê độ dài đầy đủ: [CSV](../reports/eda/length_statistics.csv)
 
 ## 3. Đánh giá bốn tiêu chí
 
-- **Size:** 7,284 email train sau kiểm tra; chưa kết luận đủ cho mọi tình huống thực tế.
+- **Size:** 7,285 email train sau kiểm tra; chưa kết luận đủ cho mọi tình huống thực tế.
 - **Quality:** đã kiểm tra schema, nhãn, text thiếu/rỗng, trùng và nhãn mâu thuẫn; xem bảng audit. Chưa kiểm chứng thủ công toàn bộ nhãn.
 - **Diversity:** hai nguồn thu thập, có nội dung chồng lặp; từ phổ biến cho thấy cần xem xét tín hiệu tên riêng/nguồn. Chưa chứng minh đại diện email ngoài thực tế hoặc đa ngôn ngữ.
 - **Relevance:** nội dung email tiếng Anh có nhãn spam/ham, phù hợp bài phân loại văn bản; chưa xác minh lại giấy phép hoặc nguồn xuất xứ cuối của từng email.
