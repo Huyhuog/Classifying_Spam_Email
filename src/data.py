@@ -19,12 +19,8 @@ def remove_duplicates(data):
 
 
 def content_keys(text):
-    text = text.str.lower()
-    text = re.sub(r"^\\s*subject\\s*:", " ", text)          
-    text = re.sub(r"</?[a-z][^<>]*>", " ", text)          
-    text = re.sub(r"[^a-z0-9]+", " ", text)                
-    text = html.unescape(text)                              
-    return " ".join(text.str.split())                     
+    return text.str.lower().str.replace(r"\s+", " ", regex=True).str.strip()
+
 
 def prepare_email_data(old, new):
     sources = []
