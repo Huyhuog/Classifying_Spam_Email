@@ -2,7 +2,7 @@
 
 ## Trạng thái
 
-Đã gộp hai nguồn, kiểm tra đầu vào, tạo ba tập cố định và EDA chi tiết trên train bằng [notebook](../notebook/classifying_spam_email.ipynb). Hai CSV gốc được giữ nguyên. Chưa triển khai preprocessing mô hình, TF-IDF hoặc huấn luyện. Xem [báo cáo EDA và bàn giao TV4](EDA.md).
+Đã gộp hai nguồn, kiểm tra đầu vào, tạo ba tập cố định và EDA chi tiết trên train bằng [notebook](../../notebook/classifying_spam_email.ipynb). Hai CSV gốc được giữ nguyên. Chưa triển khai preprocessing mô hình, TF-IDF hoặc huấn luyện. Xem [báo cáo EDA và bàn giao TV4](EDA.md).
 
 ## Nguồn hiện có (`emails.csv`)
 
@@ -23,7 +23,7 @@
 | Tác giả trên Kaggle | venky73 |
 | URL | https://www.kaggle.com/datasets/venky73/spam-mails-dataset |
 | License | CC0: Public Domain |
-| File gốc trong repo | [spam_ham_dataset.csv](../datasets/spam_ham_dataset.csv) |
+| File gốc trong repo | [spam_ham_dataset.csv](../../datasets/spam_ham_dataset.csv) |
 | SHA-256 | `65386c0361eb99c0be3835d6488cbb9dda2ae0575eb37d2ab543c52a2c7619cb` |
 
 File này được giữ nguyên như bản tải xuống. Cột đầu có tên rỗng là chỉ số từ `0` đến `5170`; các cột dữ liệu còn lại là `label`, `text`, `label_num`.
@@ -39,9 +39,9 @@ File này được giữ nguyên như bản tải xuống. Cột đầu có tên
 - Nhãn chữ và nhãn số khớp trên toàn bộ file: `ham = 0`, `spam = 1`.
 - Trong CSV mới có 241 nhóm nội dung lặp; không có nhóm lặp nào có nhãn mâu thuẫn.
 - So với nguồn hiện có, có 19 nội dung trùng; tất cả cùng nhãn ham. Không thấy xung đột nhãn giữa hai nguồn.
-- Sau khi gộp và kiểm tra các nội dung trùng, hiện có **10.407 nội dung duy nhất**: 7.578 ham và 2.829 spam.
+- Lần kiểm kê trước có **10.407 nội dung** theo khóa chữ thường/khoảng trắng. Bản hiện tại dùng chung `clean_text` với preprocessing, còn **10.374 nội dung** (7.546 ham, 2.828 spam); xem [audit hiện tại](../../reports/eda/data_audit.json).
 
-\* Khóa phát hiện trùng chỉ dùng để so sánh: chuyển chữ thường, bỏ khoảng trắng đầu/cuối và đổi nhiều khoảng trắng liên tiếp thành một dấu cách. Nội dung gốc không bị sửa. Cách này không phát hiện các email gần giống nhưng có khác biệt trong văn bản.
+\* Thống kê kiểm kê nguồn ở trên dùng khóa chữ thường/khoảng trắng cũ. Khóa hiện tại dùng `clean_text`: giải mã HTML entity, chuyển chữ thường, bỏ Subject:, HTML, dấu câu và chuẩn hóa khoảng trắng. Chỉ dùng khóa để so sánh; giữ text gốc. Các số liệu bàn giao hiện tại lấy từ notebook và audit.
 
 ## Cách kiểm tra và tái lập
 
@@ -66,50 +66,19 @@ Có thể tạo các tập cố định bằng Python khi môi trường đã c�
 
 ```python
 import pandas as pd
-from sklearn.model_selection import train_test_split
+from src.data import load_dataset, prepare_email_data
+from src.split import split_data
 
-old = pd.read_csv("datasets/emails.csv")[["text", "spam"]].copy()
-old["source"] = "emails.csv"
-
-new = pd.read_csv("datasets/spam_ham_dataset.csv")[["text", "label_num"]]
-new = new.rename(columns={"label_num": "spam"})
-new["spam"] = new["spam"].map({"0": 0, "1": 1}).fillna(new["spam"])
-new["spam"] = pd.to_numeric(new["spam"], errors="raise").astype(int)
-new["source"] = "spam_ham_dataset.csv"
-
-data = pd.concat([old, new], ignore_index=True)
-data["spam"] = pd.to_numeric(data["spam"], errors="raise").astype(int)
-if (
-    data["text"].isna().any()
-    or data["text"].astype(str).str.strip().eq("").any()
-    or not data["spam"].isin([0, 1]).all()
-):
-    raise ValueError("Có text thiếu hoặc nhãn không hợp lệ; cần rà soát trước khi split.")
-
-data["dedup_key"] = (
-    data["text"].astype(str).str.lower()
-    .str.replace(r"\s+", " ", regex=True).str.strip()
-)
-conflicts = data.groupby("dedup_key")["spam"].nunique()
-if (conflicts > 1).any():
-    raise ValueError("Có nội dung trùng nhưng nhãn mâu thuẫn; cần nhóm quyết định.")
-data = data.drop_duplicates("dedup_key", keep="first").drop(columns="dedup_key")
-
-train, remainder = train_test_split(
-    data, test_size=0.30, random_state=42, stratify=data["spam"]
-)
-validation, test = train_test_split(
-    remainder, test_size=0.50, random_state=42, stratify=remainder["spam"]
-)
-
-for name, split in [
-    ("train", train), ("validation", validation), ("test", test)
-]:
-    split.to_csv(f"datasets/{name}.csv", index=False)
-    print(name, len(split), split["spam"].value_counts().sort_index().to_dict())
+old = load_dataset()
+new = pd.read_csv("datasets/spam_ham_dataset.csv")
+data, audit = prepare_email_data(old, new)
+splits = split_data(data)
+for name, part in splits.items():
+    part.to_csv(f"datasets/{name}.csv", index=False)
+    print(name, len(part), part["spam"].value_counts().sort_index().to_dict())
 ```
 
-Tỷ lệ đạt xấp xỉ 70/15/15; số dòng thực tế lệch tối đa do làm tròn và cần ghi lại cùng phân bố nhãn khi bàn giao. Cột `source` giúp truy nguyên nguồn, không phải đặc trưng mô hình. Không fit TF-IDF hoặc làm sạch văn bản trong bước collect/split; phần đó thuộc công đoạn sau. Chỉ dùng test để đánh giá cuối sau khi đã chọn cấu hình.
+Tỷ lệ đạt xấp xỉ 70/15/15; số dòng thực tế lệch tối đa do làm tròn và cần ghi lại cùng phân bố nhãn khi bàn giao. Cột `source` giúp truy nguyên nguồn, không phải đặc trưng mô hình. Không fit TF-IDF trước split. Chỉ tạo khóa khử trùng theo quy tắc cố định dùng chung với preprocessing; text gốc không bị thay đổi. Chỉ dùng test để đánh giá cuối sau khi đã chọn cấu hình.
 
 ## Việc còn lại
 
@@ -118,19 +87,19 @@ Tỷ lệ đạt xấp xỉ 70/15/15; số dòng thực tế lệch tối đa do
 - EDA chi tiết thực hiện trên train theo pipeline nhóm. Không ghi nhận kết quả mô hình ở giai đoạn này.
 ## Cách chạy và bàn giao hiện tại
 
-Chạy toàn bộ [notebook](../notebook/classifying_spam_email.ipynb) từ kernel sạch. Logic dùng [module dữ liệu](../src/data.py), [split](../src/split.py) và [EDA](../src/eda.py); không chạy lại đoạn split riêng khác với các thành viên.
+Chạy toàn bộ [notebook](../../notebook/classifying_spam_email.ipynb) từ kernel sạch. Logic dùng [module dữ liệu](../../src/data.py), [split](../../src/split.py) và [EDA](../../src/eda.py); không chạy lại đoạn split riêng khác với các thành viên.
 
 | Tập | Tổng số dòng | Ham | Spam |
 | --- | ---: | ---: | ---: |
-| [Train](../datasets/train.csv) | 7.284 | 5.304 | 1.980 |
-| [Validation](../datasets/validation.csv) | 1.561 | 1.137 | 424 |
-| [Test](../datasets/test.csv) | 1.562 | 1.137 | 425 |
+| [Train](../../datasets/train.csv) | 7.261 | 5.282 | 1.979 |
+| [Validation](../../datasets/validation.csv) | 1.556 | 1.132 | 424 |
+| [Test](../../datasets/test.csv) | 1.557 | 1.132 | 425 |
 
 Ba tập dùng seed 42, phân tầng theo nhãn, không giao nhau theo record_id hoặc khóa nội dung. Giữ text gốc, spam, source và record_id; source là nguồn của bản được giữ sau gộp trùng, không là đặc trưng model.
 
 Checksum emails.csv được cập nhật theo file hiện tại trong repo; giá trị cũ trong tài liệu không khớp. Chưa xác minh nguyên nhân khác byte và không kết luận dữ liệu nguồn đã bị thay đổi nội dung. Lần triển khai EDA kiểm tra lại hash trước/sau và không sửa hai CSV gốc. Thông tin nguồn/license ở trên được giữ theo bàn giao trước, chưa xác minh lại độc lập.
 
-Chi tiết phiên bản thư viện, checksum file gốc/split và audit: [data_audit.json](../reports/eda/data_audit.json). Báo cáo và hướng đi: [EDA.md](EDA.md); ảnh PNG nằm trong [reports/eda/figures](../reports/eda/figures/).
+Chi tiết phiên bản thư viện, checksum file gốc/split và audit: [data_audit.json](../../reports/eda/data_audit.json). Báo cáo và hướng đi: [EDA.md](EDA.md); ảnh PNG nằm trong [reports/eda/figures](../../reports/eda/figures/).
 
 ## Việc còn lại
 

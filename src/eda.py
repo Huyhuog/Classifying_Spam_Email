@@ -117,6 +117,8 @@ def markdown_table(frame):
 def write_report(root, train, audit, splits):
     output = root / "reports" / "eda"
     output.mkdir(parents=True, exist_ok=True)
+    report_directory = root / "docs" / "stages"
+    report_directory.mkdir(parents=True, exist_ok=True)
     hashes = {
         name: hashlib.sha256((root / "datasets" / name).read_bytes()).hexdigest()
         for name in ["emails.csv", "spam_ham_dataset.csv"]
@@ -156,7 +158,7 @@ def write_report(root, train, audit, splits):
              f"{audit['conflict_rows_removed']:,} dòng thuộc nhóm nhãn mâu thuẫn và "
              f"{audit['duplicate_rows_removed']:,} dòng trùng; còn {audit['prepared_rows']:,} nội dung. "
              f"Có {audit['cross_source_shared_contents']} khóa nội dung xuất hiện ở cả hai nguồn.\n\n")
-    text += "Khóa trùng: chữ thường và chuẩn hóa khoảng trắng; giữ nội dung gốc. Giữ bản đầu theo thứ tự emails.csv rồi spam_ham_dataset.csv. Cột source chỉ ghi nguồn của bản được giữ, không đại diện toàn bộ nguồn xuất hiện của nội dung trùng. Chưa thực hiện phát hiện gần trùng.\n\n"
+    text += "Khóa trùng dùng chung clean_text với preprocessing: giải mã HTML entity, chuyển chữ thường, bỏ tiền tố Subject:, thẻ HTML và ký tự ngoài a-z/0-9, chuẩn hóa khoảng trắng. Chỉ dùng khóa để khử trùng trước split; giữ text gốc cho EDA và trích tín hiệu. Giữ bản đầu theo thứ tự emails.csv rồi spam_ham_dataset.csv. Cột source chỉ ghi nguồn của bản được giữ, không đại diện toàn bộ nguồn xuất hiện của nội dung trùng. Chưa thực hiện phát hiện gần trùng.\n\n"
     text += markdown_table(pd.DataFrame(split_rows)) + "\n\n"
     text += "Split phân tầng 70/15/15 với seed 42; không giao nhau theo record_id hoặc khóa nội dung. Mã dòng gồm tên nguồn và chỉ số bản ghi CSV bắt đầu từ 0.\n\n"
     text += "## 2. Biểu đồ và nhận xét trên train\n\n"
@@ -169,11 +171,11 @@ def write_report(root, train, audit, splits):
         "text_signals": "Tính tỷ lệ email chứa HTML, tiền tố Subject:, ! và $ trên văn bản gốc của train. Đây là tín hiệu để đề xuất thử nghiệm, chưa chứng minh cải thiện mô hình.",
     }
     for name, paragraph in paragraphs.items():
-        text += f"![{name}](../reports/eda/figures/{name}.png)\n\n{paragraph}\n\n"
+        text += f"![{name}](../../reports/eda/figures/{name}.png)\n\n{paragraph}\n\n"
     text += markdown_table(source_table) + "\n\n"
     text += "Tỷ lệ dấu hiệu theo nhãn (% email train):\n\n" + markdown_table(signal_table) + "\n\n"
     text += "Đối chiếu bảng dấu hiệu trước khi chọn đặc trưng: dấu hiệu có cùng tỷ lệ ở hai lớp chưa cho thấy khả năng phân biệt trong train. Token một ký tự như s/t có thể sinh ra do tách dấu nháy; đây là giới hạn cách đếm từ, cần cân nhắc khi thiết kế tokenizer cho model thay vì coi mọi token phổ biến là từ có nghĩa.\n\n"
-    text += "Thống kê độ dài đầy đủ: [CSV](../reports/eda/length_statistics.csv); top từ: [CSV](../reports/eda/token_frequencies.csv).\n\n"
+    text += "Thống kê độ dài đầy đủ: [CSV](../../reports/eda/length_statistics.csv); top từ: [CSV](../../reports/eda/token_frequencies.csv).\n\n"
     text += "## 3. Đánh giá bốn tiêu chí\n\n"
     text += (f"- **Size:** {len(train):,} email train sau kiểm tra; chưa kết luận đủ cho mọi tình huống thực tế.\n"
              f"- **Quality:** đã kiểm tra schema, nhãn, text thiếu/rỗng, trùng và nhãn mâu thuẫn; xem bảng audit. Chưa kiểm chứng thủ công toàn bộ nhãn.\n"
@@ -184,10 +186,10 @@ def write_report(root, train, audit, splits):
     text += "- Đặc trưng đề xuất: TF-IDF unigram làm mốc; thử bigram, độ dài và dấu hiệu !/$/HTML theo kế hoạch phát triển. Giữ tín hiệu trước khi xóa dấu câu; chưa khẳng định các đề xuất giúp tăng điểm.\n"
     text += "- Không tự động xóa enron, tên riêng hoặc subject chỉ vì chúng phổ biến; kiểm tra nguy cơ lệch nguồn và đánh giá lựa chọn bằng validation.\n"
     text += "- Chỉ fit preprocessing học từ dữ liệu và TF-IDF trên train. Không resampling validation/test; nếu cần cân bằng train phải ghi rõ và xử lý trong fold train khi cross-validation.\n"
-    text += "- TV4 nhận ba tập cố định [train](../datasets/train.csv), [validation](../datasets/validation.csv), [test](../datasets/test.csv). Chưa preprocessing mô hình hoặc trích xuất TF-IDF trong báo cáo này.\n\n"
+    text += "- TV4 nhận ba tập cố định [train](../../datasets/train.csv), [validation](../../datasets/validation.csv), [test](../../datasets/test.csv). Chưa preprocessing mô hình hoặc trích xuất TF-IDF trong báo cáo này.\n\n"
     text += "## 5. Tái lập và giới hạn\n\n"
-    text += "Chạy toàn bộ [notebook](../notebook/classifying_spam_email.ipynb) từ kernel sạch. Notebook tự xác định thư mục gốc khi mở tại root hoặc notebook/, không tải tài nguyên qua mạng. Đầu ra được tái tạo theo thứ tự nguồn cố định và seed 42.\n\n"
-    text += "Checksum, phiên bản thư viện, audit và số dòng: [data_audit.json](../reports/eda/data_audit.json). Không so sánh checksum giữa hai lần chạy nếu đã đổi file gốc mà chưa ghi nhận phiên bản dữ liệu.\n\n"
+    text += "Chạy toàn bộ [notebook](../../notebook/classifying_spam_email.ipynb) từ kernel sạch. Notebook tự xác định thư mục gốc khi mở tại root hoặc notebook/, không tải tài nguyên qua mạng. Đầu ra được tái tạo theo thứ tự nguồn cố định và seed 42.\n\n"
+    text += "Checksum, phiên bản thư viện, audit và số dòng: [data_audit.json](../../reports/eda/data_audit.json). Không so sánh checksum giữa hai lần chạy nếu đã đổi file gốc mà chưa ghi nhận phiên bản dữ liệu.\n\n"
     text += "Chưa huấn luyện mô hình, chưa EDA nội dung validation/test, chưa xác minh lại giấy phép; không kết luận độ chính xác hoặc khả năng tổng quát hóa từ EDA.\n"
-    (root / "docs" / "EDA.md").write_text(text, encoding="utf-8")
+    (report_directory / "EDA.md").write_text(text, encoding="utf-8")
     return manifest

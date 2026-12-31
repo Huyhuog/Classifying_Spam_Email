@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.preprocessing import clean_text
+
 
 def load_dataset(path=None):
     if path is None:
@@ -18,7 +20,7 @@ def remove_duplicates(data):
 
 
 def content_keys(text):
-    return text.str.lower().str.replace(r"\s+", " ", regex=True).str.strip()
+    return text.map(clean_text)
 
 
 def prepare_email_data(old, new):
