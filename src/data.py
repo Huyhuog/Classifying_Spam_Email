@@ -1,7 +1,8 @@
 from pathlib import Path
-import html
-import re
+
 import pandas as pd
+
+from src.preprocessing import clean_text
 
 
 def load_dataset(path=None):
@@ -19,12 +20,7 @@ def remove_duplicates(data):
 
 
 def content_keys(text):
-    text = text.str.lower()
-    text = re.sub(r"^\\s*subject\\s*:", " ", text)        
-    text = re.sub(r"</?[a-z][^<>]*>", " ", text)          
-    text = re.sub(r"[^a-z0-9]+", " ", text)               
-    text = html.unescape(text)                             
-    return " ".join(text.str.split())                       
+    return text.map(clean_text)
 
 
 def prepare_email_data(old, new):

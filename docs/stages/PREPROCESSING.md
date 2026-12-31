@@ -1,5 +1,7 @@
 # Preprocessing và TF-IDF — TV4
 
+Đã ghép các cell vào mục 6–7 của [notebook tổng](../../notebook/classifying_spam_email.ipynb). Notebook dùng trực tiếp các tập chia của TV1 trong bộ nhớ; không đọc hoặc chia lại lần nữa. Giữ kiểm tra chặn TF-IDF khi còn trùng chéo.
+
 ## Input và output
 
 - Input: `datasets/train.csv`, `validation.csv`, `test.csv` và kết luận EDA của TV1.
@@ -32,19 +34,21 @@ flowchart TD
 
 Email mới dùng `clean_new_email`: báo lỗi nếu sai kiểu hoặc rỗng sau làm sạch.
 
-## Kết quả đã chạy (main, 28/12/2026)
+## Kết quả đã chạy sau tích hợp main (31/12/2026)
+
+Khử trùng trước split dùng chung `clean_text` qua `content_keys`; text gốc được giữ nguyên. Bộ gộp còn 10.374 nội dung, loại 525 dòng trùng, không có nhóm nhãn mâu thuẫn. Các tập chia cũ không còn dùng.
 
 | Tập | Trước | Sau | Rỗng bị loại |
 | --- | ---: | ---: | ---: |
-| train | 7284 | 7283 | 1 |
-| validation | 1561 | 1561 | 0 |
-| test | 1562 | 1561 | 1 |
+| train | 7261 | 7261 | 0 |
+| validation | 1556 | 1556 | 0 |
+| test | 1557 | 1556 | 1 |
 
-Số nội dung trùng chéo sau làm sạch: train–validation 8, train–test 5, validation–test 3. Đây là số nội dung khác nhau bị trùng, không phải tổng số dòng email trùng.
+Số nội dung trùng chéo sau làm sạch: train–validation 0, train–test 0, validation–test 0. Kiểm tra chặn TF-IDF vẫn được giữ.
 
-## Trạng thái: chưa đạt mốc M3
+## Trạng thái: sẵn sàng bàn giao đặc trưng M3
 
-Theo PIPELINE.md, còn trùng chéo thì dừng, thống nhất quy tắc nhóm theo nội dung và tạo lại tập chia (TV1). Vì vậy chưa bàn giao TF-IDF cho TV2, TV3, TV5. Đề xuất: TV1 gộp nhóm theo `clean_text` trước khi chia. Feature Engineering làm sau khi có baseline.
+Notebook tổng đã chạy từ kernel sạch và tạo được ba ma trận TF-IDF với 58.990 cột: train 7.261 dòng, validation 1.556 dòng, test 1.556 dòng. TV2, TV3, TV5 phải lấy nhãn từ `clean_splits`, không lấy nhãn test từ tập gốc vì đã loại một dòng rỗng. Chưa huấn luyện hoặc chọn mô hình; Feature Engineering được đánh giá sau baseline.
 
 ## Cách chạy
 

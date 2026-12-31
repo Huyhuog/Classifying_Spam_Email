@@ -13,6 +13,7 @@ import pandas as pd
 from src.data import content_keys, load_dataset, prepare_email_data
 from src.eda import plot_eda, text_features, token_frequencies
 from src.split import split_data
+from src.preprocessing import clean_text, cross_duplicates, preprocess
 
 
 def sample_sources():
@@ -25,6 +26,26 @@ def sample_sources():
 
 
 class PreparationTests(unittest.TestCase):
+    def test_content_keys_match_preprocessing_and_preserve_index(self):
+        texts = pd.Series([
+            " Subject: <b>HELLO &amp; world!</b>",
+            "hello world",
+            "Subject: &lt;b&gt;Offer $10!&lt;/b&gt;",
+        ], index=[4, 8, 12])
+        original = texts.copy()
+        pd.testing.assert_series_equal(content_keys(texts), texts.map(clean_text))
+        self.assertEqual(content_keys(texts).tolist(), ["hello world", "hello world", "offer 10"])
+        pd.testing.assert_series_equal(texts, original)
+
+    def test_cleaning_equivalent_duplicates_removed_before_split(self):
+        old, new = sample_sources()
+        old.loc[0, "text"] = "Subject: <b>HELLO &amp; world!</b>"
+        new.loc[0, "text"] = "hello world"
+        data, audit = prepare_email_data(old, new)
+        self.assertEqual(audit["duplicate_rows_removed"], 1)
+        cleaned = {name: preprocess(part) for name, part in split_data(data).items()}
+        self.assertFalse(any(cross_duplicates(cleaned).values()))
+
     def test_load_checks_schema(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "input.csv"

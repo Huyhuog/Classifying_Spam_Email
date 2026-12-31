@@ -4,7 +4,7 @@ Codex.
 
 ## 2. Main purposes
 
-Hỗ trợ tài liệu, chuẩn bị dữ liệu và EDA có biểu đồ.
+Hỗ trợ tài liệu, chuẩn bị dữ liệu, EDA, tích hợp notebook và theo dõi huấn luyện.
 
 ## 3. Student contributions
 
@@ -12,11 +12,11 @@ Cung cấp nguồn dữ liệu, chốt phân công, split trước EDA và hạn
 
 ## 4. Important AI-generated components
 
-[Quy tắc](agents/AGENTS.md), tài liệu nhóm, module data/split/EDA và [báo cáo EDA](docs/EDA.md).
+[Quy tắc](agents/AGENTS.md), tài liệu nhóm, module data/split/EDA và [báo cáo EDA](docs/stages/EDA.md).
 
 ## 5. Prompts purpose
 
-Gộp nguồn, split trước EDA, bổ sung biểu đồ và sửa đường dẫn sang datasets/docs sau đổi tên thư mục.
+Chuẩn hóa pipeline from scratch, tổ chức tài liệu và chuẩn bị lưu history, metric, thời gian, log dùng chung.
 
 ## 6. Student modifications
 
@@ -24,4 +24,4 @@ Rà soát nội dung, chỉnh phần mô tả AI hỗ trợ và yêu cầu đi�
 
 ## 7. Validation method
 
-Kiểm tra module và chạy notebook từ kernel sạch; đối chiếu split/checksum CSV gốc, chưa train model.
+22 test đạt, gồm history/log lỗi/đo thời gian; notebook đã chạy từ kernel sạch, không trùng chéo và giữ nguyên CSV gốc; chưa train model.
